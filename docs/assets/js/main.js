@@ -353,9 +353,11 @@
 
   let currentTier = "p1";
   let currentSub = "t3";
+  let currentArch = "all";
   let sortState = { key: null, dir: "desc" };
 
   const subTabsEl = document.getElementById("sub-tabs");
+  const archBarEl = document.getElementById("arch-filter-bar");
   const titleEl = document.getElementById("table-title");
   const footnoteEl = document.getElementById("table-footnote");
   const tableEl = document.getElementById("lb-table");
@@ -440,9 +442,13 @@
   function renderLeaderboard() {
     renderSubTabs();
     const cfg = getActiveConfig();
+    if (archBarEl) {
+      archBarEl.style.display = cfg.groups ? "none" : "flex";
+    }
     titleEl.innerHTML = cfg.title;
     footnoteEl.textContent = cfg.footnote;
-    const bestMap = computeBestValues(cfg);
+    const baseRows = cfg.groups ? null : (currentArch === "all" ? cfg.rows : cfg.rows.filter((r) => r.arch === currentArch));
+    const bestMap = computeBestValues(cfg.groups ? cfg : { ...cfg, rows: baseRows });
     const activeCol = cfg.columns.find((c) => c.key === sortState.key);
 
     const thead =
@@ -473,7 +479,7 @@
         }
       }
     } else {
-      for (const row of sortRows(cfg.rows, activeCol)) {
+      for (const row of sortRows(baseRows, activeCol)) {
         const rowCls = row.zv ? ' class="zv-highlight"' : "";
         tbody += `<tr${rowCls}>` + cfg.columns.map((c) => renderCell(row, c, bestMap)).join("") + "</tr>";
       }
@@ -511,6 +517,56 @@
   document.querySelectorAll(".tier-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTier(btn.dataset.tier));
   });
+
+  /* Architecture Filter Pills */
+  document.querySelectorAll(".filter-pill[data-arch]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-pill[data-arch]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentArch = btn.dataset.arch;
+      renderLeaderboard();
+    });
+  });
+
+  /* Copy direct Leaderboard link */
+  const copyLbBtn = document.getElementById("copy-lb-link");
+  if (copyLbBtn) {
+    copyLbBtn.addEventListener("click", async () => {
+      const url = window.location.origin + window.location.pathname + "#leaderboard";
+      try { await navigator.clipboard.writeText(url); } catch {}
+      copyLbBtn.textContent = "Copied!";
+      copyLbBtn.classList.add("copied");
+      setTimeout(() => {
+        copyLbBtn.textContent = "Copy Link";
+        copyLbBtn.classList.remove("copied");
+      }, 1600);
+    });
+  }
+
+  /* Reading Progress Bar */
+  const progEl = document.getElementById("scroll-progress");
+  if (progEl) {
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      progEl.style.width = max > 0 ? Math.min(100, (h.scrollTop / max) * 100).toFixed(1) + "%" : "0%";
+    }, { passive: true });
+  }
+
+  /* Subtle Scroll-Reveal for sections */
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const secs = document.querySelectorAll("section");
+    secs.forEach((s) => s.classList.add("reveal-section"));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.06 });
+    secs.forEach((s) => io.observe(s));
+  }
 
   /* Three-Tier Linked Card Navigation */
   document.querySelectorAll(".tier-nav-card[data-jump-tier]").forEach((card) => {

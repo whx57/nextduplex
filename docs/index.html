@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NextDuplex: A Three-Tier Benchmark for Real-World Chinese Contact-Center Voice Agents</title>
-  <meta name="description" content="NextDuplex is a three-tier benchmark for real-world 8 kHz Chinese contact-center voice agents across component ceilings (P1), controlled two-track audio replay (P2), and closed-loop sandbox evaluation (P3)." />
+  <meta name="description" content="NextDuplex is a three-tier benchmark for real-world 8 kHz Chinese contact-center voice agents across component ceilings (P1), 300 controlled two-track audio probes (P2), and 120 closed-loop sandbox episodes (P3)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -73,19 +73,19 @@
       <div class="stats-strip">
         <div class="stat-card">
           <div class="stat-num">9</div>
-          <div class="stat-label">P1 Component Tasks</div>
+          <div class="stat-label">P1 Tasks (5,000+ Samples)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">300</div>
+          <div class="stat-label">P2 Two-Track Probes (≤1.5 s SLA)</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">120</div>
-          <div class="stat-label">P2 Two-Track 8 kHz Probes</div>
+          <div class="stat-label">P3 Episodes (5 Domains × 4 Variants)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">30</div>
-          <div class="stat-label">P3 Sandbox Episodes (5 Domains)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">30+ / 7</div>
-          <div class="stat-label">P1 Baselines / Live P2–P3 Agents</div>
+          <div class="stat-num">3,240</div>
+          <div class="stat-label">Live P2/P3 Evaluation Trials</div>
         </div>
       </div>
     </div>
@@ -96,7 +96,7 @@
     <div class="container-narrow">
       <h2 class="section-title">Abstract</h2>
       <p class="abstract-text">
-        Telephone customer-service agents operate over 8 kHz narrowband channels with background speech, mid-utterance pauses, overlapping turns, and sub-second latency budgets. Isolated module tests miss real-time cross-module interactions, while adaptive multi-turn simulations diverge once two agents respond differently, preventing matched turn-level comparisons. We present <strong>NextDuplex</strong>, a three-tier benchmark for Chinese contact-center voice agents. <strong>Tier P1</strong> benchmarks nine standalone tasks spanning 8 kHz perception, causal stereo turn control, 8 kHz audio and text knowledge retrieval, text-based tool calling, and post-call form information extraction and intent classification. <strong>Tier P2</strong> uses 120 fixed-prefix, two-track 8 kHz audio probes to compare pause holding, onset-anchored interruption, and spoken tool-use decisions under identical context. <strong>Tier P3</strong> evaluates 30 multi-turn episodes in a three-view sandbox pairing an empirical caller simulator, a virtual user phone, and four-gate verification across cascaded (P1–P3) and end-to-end speech systems (P2–P3). We release de-identified splits for all nine P1 tasks, benchmark more than 30 models across all nine tasks, and provide standardized, oracle-verified P2 and P3 evaluation suites for diagnosing cascaded and end-to-end voice agents.
+        Telephone customer-service agents operate over narrowband channels with background bystander speech, mid-utterance pauses, overlapping turns, and strict real-time latency budgets. Isolated module tests miss real-time cross-module interactions, while adaptive multi-turn simulations diverge once two agents respond differently, preventing matched turn-level comparisons. We present <strong>NextDuplex</strong>, a three-tier benchmark for Chinese contact-center voice agents. <strong>Tier P1</strong> benchmarks nine standalone tasks spanning target-speaker voice activity detection (VAD), automatic speech recognition (ASR), causal stereo turn control, audio and reference-text knowledge-base (KB) retrieval, text-based tool calling, and post-call form extraction and disposition classification. <strong>Tier P2</strong> uses 300 fixed-prefix, two-track audio probes across Pause &amp; Turn-End, Overlap &amp; Barge-In, and Tool &amp; KB Grounding suites under a unified 1.5 s real-time telephony budget to compare live decisions under identical context. <strong>Tier P3</strong> evaluates 120 multi-turn episodes (five domains &times; six archetypes &times; four controlled stress variants) in a three-view sandbox pairing an empirical caller simulator, a virtual user phone, and four-gate verification (State, Safety, Stream, and Speech gates) across cascaded (P1–P3), end-to-end speech (P2–P3), and specialized full-duplex voice agents. Across 30+ P1 models and 3,240 live P2/P3 trials, we release de-identified P1 splits and standardized, oracle-verified P2/P3 suites that expose the telephony latency–reliability–duplex trade-off.
       </p>
     </div>
   </section>
@@ -112,14 +112,14 @@
       <div class="figure-card">
         <img src="assets/images/figure1_overview.png" alt="Figure 1: Overview of NextDuplex three-tier taxonomy, data sources, and architecture routing." loading="eager" />
         <div class="figure-caption">
-          <strong>Figure 1:</strong> Overview of <strong>NextDuplex</strong>: three-tier taxonomy, data sources, and architecture routing—cascaded pipelines expose individual modules across P1–P3, whereas end-to-end speech models enter directly at P2–P3.
+          <strong>Figure 1:</strong> Overview of <strong>NextDuplex</strong>: three-tier taxonomy, dataset scales, and agent routing across Tiers P1–P3.
         </div>
       </div>
 
       <div class="figure-card">
-        <img src="assets/images/figure2_call_diagnosis.png" alt="Figure 2: Illustrative 8 kHz contact-center call grounded in service logs comparing successful execution and multi-stage P1-P3 failures." loading="lazy" />
+        <img src="assets/images/figure2_call_diagnosis.png" alt="Figure 2: Illustrative contact-center call grounded in service logs comparing successful execution and multi-stage P1-P3 failures." loading="lazy" />
         <div class="figure-caption">
-          <strong>Figure 2:</strong> Illustrative 8 kHz contact-center call grounded in service logs: successful full-duplex execution (a) holding across a 730 ms digit pause, resolving a spoken self-correction (<em>New V7 &rarr; Zhitu 300</em>), and respecting partial consent, versus multi-stage P1–P3 failure diagnosis (b).
+          <strong>Figure 2:</strong> Illustrative contact-center call grounded in service logs: successful full-duplex execution (a) holding across a 730 ms digit pause, resolving a spoken model correction (<em>New V7 &rarr; Zhitu 300</em>), respecting partial consent, responding promptly (1.5 s example TTFA), and passing all four verification gates (<em>State, Safety, Stream,</em> and <em>Speech</em> with Speech MOS), versus multi-stage P1–P3 failure diagnosis (b).
         </div>
       </div>
     </div>
@@ -135,8 +135,8 @@
 
       <div class="tier-tabs" role="tablist" aria-label="Benchmark Tiers">
         <button class="tier-tab active" data-tier="p1" role="tab" aria-selected="true">Tier P1 · 9 Tasks (Table 3)</button>
-        <button class="tier-tab" data-tier="p2" role="tab" aria-selected="false">Tier P2 · 120 Probes (Tables 4 &amp; A5)</button>
-        <button class="tier-tab" data-tier="p3" role="tab" aria-selected="false">Tier P3 · 30 Episodes (Tables 4 &amp; A6)</button>
+        <button class="tier-tab" data-tier="p2" role="tab" aria-selected="false">Tier P2 · 300 Probes (Tables 4 &amp; A5)</button>
+        <button class="tier-tab" data-tier="p3" role="tab" aria-selected="false">Tier P3 · 120 Episodes (Tables 4 &amp; A6)</button>
       </div>
 
       <div class="sub-tabs" id="sub-tabs"></div>
@@ -160,24 +160,24 @@
       <h2 class="section-title">Key System-Level Findings</h2>
       <div class="findings-grid">
         <div class="finding-card">
-          <div class="finding-tag">Finding 1 · Duplex Trade-Off</div>
-          <h3>Speed vs. Braking Stability</h3>
+          <div class="finding-tag">Finding 1 · Pause &amp; Turn-End</div>
+          <h3>The 1.5 s Latency Illusion</h3>
           <p>
-            Cascaded Pipecat pipelines hold pauses cleanly (100.0% No-Cut, 5.3% BC False-Stop) and stop in 281–306 ms. Fast end-to-end models such as Qwen3.5-Omni-RT (297 ms stop) and Doubao-RT-3.0 (797 ms stop) pay steep stability taxes: 85.0% BC False-Stop and 3.3% No-Cut, respectively.
+            Joint scoring exposes a latency illusion: Pipecat+Qwen-Plus holds 98% of HOLD-50 pauses (72.0% overall) yet scores only <strong>4.0%</strong> joint pass (1.93 s FTO), while ZhiVita-Pro (<strong>86.0%</strong>, 99.0% No-Cut) and ZhiVita-Flash (<strong>79.0%</strong>, 915 ms FTO) lead end-to-end systems.
           </p>
         </div>
         <div class="finding-card">
-          <div class="finding-tag">Finding 2 · Backchanneling</div>
-          <h3>Zero Proactive Listener BC</h3>
+          <div class="finding-tag">Finding 2 · Overlap &amp; Barge-In</div>
+          <h3>Speed vs. False-Stop Tax</h3>
           <p>
-            All seven evaluated live agents achieve <strong>0.0% BC Hit</strong> on P2-A's backchannel probes. Conservative systems wait 2.7–8.3 s past turn end, while aggressive end-to-end systems cut in mid-pause with full turns rather than brief acknowledgments.
+            Pipecat+Qwen-Plus leads balanced accuracy (<strong>83.0%</strong>) but stops slowly (1.04 s). Qwen-RT models stop fast (352–391 ms) with <strong>78.0%</strong> false-stops; ZhiVita-Flash/Pro reach 98/94% yield in 485–500 ms. GPT-RT-2.1 hits 0.0% yield &le;1.5 s due to non-preemption.
           </p>
         </div>
         <div class="finding-card">
-          <div class="finding-tag">Finding 3 · Rank Reversal</div>
-          <h3>P2-to-P3 &amp; 9&times; LLM Upgrade</h3>
+          <div class="finding-tag">Finding 3 · Tier P3 1.5 s Cliff</div>
+          <h3>Latency Inverts Rankings</h3>
           <p>
-            In P3, MOSS-Live-1.1 leads strict 4-Gate completion (40.0%, 12/30). Upgrading only the cascaded LLM (Qwen-2.5-72B &rarr; Qwen-Plus) cuts TTFA 1.8&times; and boosts P3 4-Gate completion <strong>9&times;</strong> (3.3% &rarr; 30.0%), showing latency and verbosity drove collapse.
+            Enforcing the 1.5 s Stream Gate flips P3 rankings: Qwen-Audio-3.1-Flash-RT leads State Gate (<strong>67.5%</strong>) yet drops to 26.7% (1.58 s P50), and Pipecat (57.5%) falls to 0.8%. <strong>ZhiVita-Pro</strong> leads at <strong>60.8%</strong> (73/120, 1.07 s), ahead of ZhiVita-Flash (<strong>52.5%</strong>, 63/120, 0.99 s).
           </p>
         </div>
       </div>

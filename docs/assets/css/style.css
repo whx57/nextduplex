@@ -562,6 +562,11 @@ table.lb-table td.sys-cell {
   color: #047857;
 }
 
+.arch-fd {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .arch-audio {
   background: #fef3c7;
   color: #92400e;

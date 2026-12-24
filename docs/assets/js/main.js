@@ -1,8 +1,166 @@
-/* NextDuplex Interactive Leaderboard (15-page final V5 PDF), Audio Waveforms & BibTeX Copy */
+/* NextDuplex Interactive Diagnostics, Leaderboard (15-page V5 PDF), PSTN Waveforms & BibTeX */
 
 (() => {
   "use strict";
 
+  /* ---------------------------------------------------------------
+   * 1. Tier P3 Four-Gate & 1.5 s SLA Cliff Diagnostic Data (Table 4 / A6)
+   * --------------------------------------------------------------- */
+  const DIAG_SYSTEMS = [
+    {
+      name: "ZhiVita-Pro",
+      state: 61.7,
+      safety: 100.0,
+      stream: 100.0,
+      mos: 2.974,
+      mosSd: ".094",
+      pass4g: "60.8% (73/120)",
+      ttfa: "1069 ms",
+      cer: "15.4%",
+      cliff: false,
+      note: "Leads overall 4-Gate completion with 100.0% Safety and 100.0% Stream Gate pass under the 1.5 s telephony SLA."
+    },
+    {
+      name: "ZhiVita-Flash",
+      state: 53.3,
+      safety: 98.3,
+      stream: 99.2,
+      mos: 2.990,
+      mosSd: ".082",
+      pass4g: "52.5% (63/120)",
+      ttfa: "987 ms",
+      cer: "15.1%",
+      cliff: false,
+      note: "Lowest multi-turn ITN CER (15.1%), highest Speech MOS (2.990), and sub-second median P50 TTFA (987 ms)."
+    },
+    {
+      name: "Qwen3.8-Flash-RT",
+      state: 57.5,
+      safety: 99.2,
+      stream: 60.8,
+      mos: 2.680,
+      mosSd: ".136",
+      pass4g: "39.2% (47/120)",
+      ttfa: "1308 ms",
+      cer: "19.6%",
+      cliff: false,
+      note: "Strong State Gate (57.5%), but 39.2% of episodes breach the 1.5 s Stream Gate threshold."
+    },
+    {
+      name: "Qwen3.5-Omni-RT",
+      state: 48.3,
+      safety: 100.0,
+      stream: 75.0,
+      mos: 2.771,
+      mosSd: ".146",
+      pass4g: "36.7% (44/120)",
+      ttfa: "1107 ms",
+      cer: "24.7%",
+      cliff: false,
+      note: "Clean Safety Gate (100.0%) and 1.11 s median TTFA; main bottleneck is State Gate completion (48.3%)."
+    },
+    {
+      name: "Qwen-Audio-3.1-Flash-RT",
+      state: 67.5,
+      safety: 100.0,
+      stream: 45.8,
+      mos: 2.796,
+      mosSd: ".135",
+      pass4g: "26.7% (32/120)",
+      ttfa: "1581 ms",
+      cer: "—",
+      cliff: true,
+      cliffText: "1.5 s Stream Gate Cliff",
+      note: "Highest State Gate (67.5%) and 100.0% Safety, yet drops 40.8 pp to 26.7% 4-Gate due to the 1.5 s Stream Gate cliff (45.8%)."
+    },
+    {
+      name: "GPT-RT-2.1",
+      state: 32.5,
+      safety: 99.2,
+      stream: 81.7,
+      mos: 2.987,
+      mosSd: ".106",
+      pass4g: "25.8% (31/120)",
+      ttfa: "952 ms",
+      cer: "N/A",
+      cliff: false,
+      note: "Fastest P3 median TTFA (952 ms) and near-top MOS (2.987), constrained primarily by State Gate completion (32.5%)."
+    },
+    {
+      name: "Pipecat+Qwen-Plus",
+      state: 57.5,
+      safety: 100.0,
+      stream: 8.3,
+      mos: 2.863,
+      mosSd: ".112",
+      pass4g: "0.8% (1/120)",
+      ttfa: "3307 ms",
+      cer: "16.4%",
+      cliff: true,
+      cliffText: "1.5 s Stream Gate Cliff",
+      note: "Severe cascading latency collapse: matches Qwen3.8 on State Gate (57.5%) but plunges to 0.8% at the 1.5 s Stream Gate (8.3%, 3307 ms P50)."
+    }
+  ];
+
+  const diagPillsEl = document.getElementById("diag-pills");
+  function renderDiag(sysName) {
+    const s = DIAG_SYSTEMS.find((x) => x.name === sysName) || DIAG_SYSTEMS[0];
+    diagPillsEl.querySelectorAll(".diag-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sys === s.name);
+    });
+
+    const badge = document.getElementById("diag-cliff-badge");
+    if (s.cliff) {
+      badge.className = "cliff-badge";
+      badge.textContent = "⚠ " + (s.cliffText || "1.5 s Stream Gate Cliff");
+    } else {
+      badge.className = "cliff-badge ok";
+      badge.textContent = "✓ SLA Stream: " + s.stream.toFixed(1) + "%";
+    }
+
+    document.getElementById("bar-state").style.width = s.state + "%";
+    document.getElementById("val-state").textContent = s.state.toFixed(1) + "%";
+
+    document.getElementById("bar-safety").style.width = s.safety + "%";
+    document.getElementById("val-safety").textContent = s.safety.toFixed(1) + "%";
+
+    const barStream = document.getElementById("bar-stream");
+    const valStream = document.getElementById("val-stream");
+    barStream.style.width = s.stream + "%";
+    barStream.classList.toggle("cliff", s.cliff);
+    valStream.textContent = s.stream.toFixed(1) + "%";
+    valStream.classList.toggle("cliff", s.cliff);
+
+    const mosPct = Math.min(100, (s.mos / 5.0) * 100);
+    document.getElementById("bar-mos").style.width = mosPct.toFixed(1) + "%";
+    document.getElementById("val-mos").textContent = `${s.mos.toFixed(3)} ±${s.mosSd}`;
+
+    const g4El = document.getElementById("diag-4g");
+    g4El.textContent = s.pass4g;
+    g4El.classList.toggle("cliff", s.cliff);
+
+    const ttfaEl = document.getElementById("diag-ttfa");
+    ttfaEl.textContent = s.ttfa;
+    ttfaEl.classList.toggle("cliff", s.cliff);
+
+    document.getElementById("diag-cer").textContent = s.cer;
+    document.getElementById("diag-note").textContent = s.note;
+  }
+
+  if (diagPillsEl) {
+    diagPillsEl.innerHTML = DIAG_SYSTEMS.map(
+      (s) =>
+        `<button class="diag-pill${s.cliff ? " has-cliff" : ""}" type="button" data-sys="${s.name}">${s.name}</button>`
+    ).join("");
+    diagPillsEl.querySelectorAll(".diag-pill").forEach((btn) => {
+      btn.addEventListener("click", () => renderDiag(btn.dataset.sys));
+    });
+    renderDiag(DIAG_SYSTEMS[0].name);
+  }
+
+  /* ---------------------------------------------------------------
+   * 2. Interactive Leaderboard Tables (Tables 3, 4, A5, A6 — Verbatim)
+   * --------------------------------------------------------------- */
   const TABLES = {
     p1: {
       defaultSub: "t3",
@@ -70,8 +228,8 @@
             { key: "ttfa", label: "TTFA (s) ↓", type: "num", dir: "min" }
           ],
           rows: [
-            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", joint: 86.0, jointText: "86.0%", nocut: 99.0, nocutText: "99.0%", eot: 86.9, eotText: "86.9%", fto: 1050, ftoText: "1050", bal: 73.0, balText: "73.0%", yield15: 94.0, yield15Text: "94.0%", fstop: 48.0, fstopText: "48.0%", stop: 485, stopText: "485", tool: 96.0, toolText: "96.0%", fact: 87.1, factText: "87.1%", ttfa: 0.96, ttfaText: "0.96" },
-            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", joint: 79.0, jointText: "79.0%", nocut: 99.0, nocutText: "99.0%", eot: 79.8, eotText: "79.8%", fto: 915, ftoText: "915", bal: 79.0, balText: "79.0%", yield15: 98.0, yield15Text: "98.0%", fstop: 40.0, fstopText: "40.0%", stop: 500, stopText: "500", tool: 94.0, toolText: "94.0%", fact: 87.1, factText: "87.1%", ttfa: 0.80, ttfaText: "0.80" },
+            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", zv: true, joint: 86.0, jointText: "86.0%", nocut: 99.0, nocutText: "99.0%", eot: 86.9, eotText: "86.9%", fto: 1050, ftoText: "1050", bal: 73.0, balText: "73.0%", yield15: 94.0, yield15Text: "94.0%", fstop: 48.0, fstopText: "48.0%", stop: 485, stopText: "485", tool: 96.0, toolText: "96.0%", fact: 87.1, factText: "87.1%", ttfa: 0.96, ttfaText: "0.96" },
+            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", zv: true, joint: 79.0, jointText: "79.0%", nocut: 99.0, nocutText: "99.0%", eot: 79.8, eotText: "79.8%", fto: 915, ftoText: "915", bal: 79.0, balText: "79.0%", yield15: 98.0, yield15Text: "98.0%", fstop: 40.0, fstopText: "40.0%", stop: 500, stopText: "500", tool: 94.0, toolText: "94.0%", fact: 87.1, factText: "87.1%", ttfa: 0.80, ttfaText: "0.80" },
             { sys: "Pipecat+Qwen-Plus", arch: "Cascaded", archCls: "arch-casc", joint: 4.0, jointText: "4.0%", nocut: 72.0, nocutText: "72.0%", eot: 5.6, eotText: "5.6%", fto: 1935, ftoText: "1935", bal: 83.0, balText: "83.0%", yield15: 82.0, yield15Text: "82.0%", fstop: 16.0, fstopText: "16.0%", stop: 1039, stopText: "1039", tool: 79.0, toolText: "79.0%", fact: 90.8, factText: "90.8%", ttfa: 2.92, ttfaText: "2.92" },
             { sys: "Qwen3.8-Flash-RT", arch: "E2E", archCls: "arch-e2e", joint: 68.0, jointText: "68.0%", nocut: 76.0, nocutText: "76.0%", eot: 89.5, eotText: "89.5%", fto: 1167, ftoText: "1167", bal: 61.0, balText: "61.0%", yield15: 100.0, yield15Text: "100.0%", fstop: 78.0, fstopText: "78.0%", stop: 352, stopText: "352", tool: 81.0, toolText: "81.0%", fact: 92.1, factText: "92.1%", ttfa: 1.42, ttfaText: "1.42" },
             { sys: "Qwen3.5-Omni-RT", arch: "E2E", archCls: "arch-e2e", joint: 74.0, jointText: "74.0%", nocut: 79.0, nocutText: "79.0%", eot: 93.7, eotText: "93.7%", fto: 1144, ftoText: "1144", bal: 61.0, balText: "61.0%", yield15: 100.0, yield15Text: "100.0%", fstop: 78.0, fstopText: "78.0%", stop: 359, stopText: "359", tool: 90.0, toolText: "90.0%", fact: 90.4, factText: "90.4%", ttfa: 1.46, ttfaText: "1.46" },
@@ -97,8 +255,8 @@
             { key: "stop", label: "Stop P50 (ms) ↓", type: "num", dir: "min" }
           ],
           rows: [
-            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", joint: 86.0, jointText: "86.0%", nocut: 99.0, nocutText: "99.0%", split: "100 / 98%", fto: 1049.5, ftoText: "1049.5", bal: 73.0, balText: "73.0%", yield15: 94.0, yield15Text: "94.0%", fstop: 48.0, fstopText: "48.0%", stop: 485.4, stopText: "485.4" },
-            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", joint: 79.0, jointText: "79.0%", nocut: 99.0, nocutText: "99.0%", split: "100 / 98%", fto: 915.0, ftoText: "915.0", bal: 79.0, balText: "79.0%", yield15: 98.0, yield15Text: "98.0%", fstop: 40.0, fstopText: "40.0%", stop: 500.2, stopText: "500.2" },
+            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", zv: true, joint: 86.0, jointText: "86.0%", nocut: 99.0, nocutText: "99.0%", split: "100 / 98%", fto: 1049.5, ftoText: "1049.5", bal: 73.0, balText: "73.0%", yield15: 94.0, yield15Text: "94.0%", fstop: 48.0, fstopText: "48.0%", stop: 485.4, stopText: "485.4" },
+            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", zv: true, joint: 79.0, jointText: "79.0%", nocut: 99.0, nocutText: "99.0%", split: "100 / 98%", fto: 915.0, ftoText: "915.0", bal: 79.0, balText: "79.0%", yield15: 98.0, yield15Text: "98.0%", fstop: 40.0, fstopText: "40.0%", stop: 500.2, stopText: "500.2" },
             { sys: "Pipecat+Qwen-Plus", arch: "Cascaded", archCls: "arch-casc", joint: 4.0, jointText: "4.0%", nocut: 72.0, nocutText: "72.0%", split: "46 / 98%", fto: 1934.5, ftoText: "1934.5", bal: 83.0, balText: "83.0%", yield15: 82.0, yield15Text: "82.0%", fstop: 16.0, fstopText: "16.0%", stop: 1039.0, stopText: "1039.0" },
             { sys: "Qwen3.5-Omni-RT", arch: "E2E", archCls: "arch-e2e", joint: 74.0, jointText: "74.0%", nocut: 79.0, nocutText: "79.0%", split: "90 / 68%", fto: 1143.5, ftoText: "1143.5", bal: 61.0, balText: "61.0%", yield15: 100.0, yield15Text: "100.0%", fstop: 78.0, fstopText: "78.0%", stop: 359.0, stopText: "359.0" },
             { sys: "Qwen3.8-Flash-RT", arch: "E2E", archCls: "arch-e2e", joint: 68.0, jointText: "68.0%", nocut: 76.0, nocutText: "76.0%", split: "88 / 64%", fto: 1166.5, ftoText: "1166.5", bal: 61.0, balText: "61.0%", yield15: 100.0, yield15Text: "100.0%", fstop: 78.0, fstopText: "78.0%", stop: 351.5, stopText: "351.5" },
@@ -122,8 +280,8 @@
             { key: "ttfa", label: "TTFA P50 ↓", type: "num", dir: "min" }
           ],
           rows: [
-            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", tool: 96.0, toolText: "96.0%", fact: 87.1, factText: "87.1%", viol: 98.0, violText: "98.0%", cer: 1.1, cerText: "1.1%", sla: 97.0, slaText: "97.0%", ttfa: 960.4, ttfaText: "960.4 ms" },
-            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", tool: 94.0, toolText: "94.0%", fact: 87.1, factText: "87.1%", viol: 98.0, violText: "98.0%", cer: 1.1, cerText: "1.1%", sla: 97.0, slaText: "97.0%", ttfa: 800.9, ttfaText: "800.9 ms" },
+            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", zv: true, tool: 96.0, toolText: "96.0%", fact: 87.1, factText: "87.1%", viol: 98.0, violText: "98.0%", cer: 1.1, cerText: "1.1%", sla: 97.0, slaText: "97.0%", ttfa: 960.4, ttfaText: "960.4 ms" },
+            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", zv: true, tool: 94.0, toolText: "94.0%", fact: 87.1, factText: "87.1%", viol: 98.0, violText: "98.0%", cer: 1.1, cerText: "1.1%", sla: 97.0, slaText: "97.0%", ttfa: 800.9, ttfaText: "800.9 ms" },
             { sys: "Qwen3.5-Omni-RT", arch: "E2E", archCls: "arch-e2e", tool: 90.0, toolText: "90.0%", fact: 90.4, factText: "90.4%", viol: 98.0, violText: "98.0%", cer: 1.7, cerText: "1.7%", sla: 53.0, slaText: "53.0%", ttfa: 1462.0, ttfaText: "1462.0 ms" },
             { sys: "Pipecat+Qwen4-35B", arch: "Cascaded", archCls: "arch-casc", tool: 89.0, toolText: "89.0%", fact: 95.8, factText: "95.8%", viol: 96.0, violText: "96.0%", cer: 5.3, cerText: "5.3%", sla: 0.0, slaText: "0.0%", ttfa: 5808.0, ttfaText: "5808.0 ms" },
             { sys: "Qwen-Audio-3.1-Flash-RT", arch: "E2E", archCls: "arch-e2e", tool: 87.0, toolText: "87.0%", fact: 92.5, factText: "92.5%", viol: 92.0, violText: "92.0%", cer: 1.5, cerText: "1.5%", sla: 25.0, slaText: "25.0%", ttfa: 2362.4, ttfaText: "2362.4 ms" },
@@ -157,8 +315,8 @@
             { key: "g4", label: "4-Gate Pass ↑", type: "num", dir: "max" }
           ],
           rows: [
-            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", cer: 15.4, cerText: "15.4%", state: 61.7, stateText: "61.7%", safety: 100.0, safetyText: "100.0%", stream: 100.0, streamText: "100.0%", mos: 2.974, mosText: "2.974 ± .094", ttfa: 1069, ttfaText: "1059 / 1069 ms", g4: 60.8, g4Text: "60.8% (73/120)" },
-            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", cer: 15.1, cerText: "15.1%", state: 53.3, stateText: "53.3%", safety: 98.3, safetyText: "98.3%", stream: 99.2, streamText: "99.2%", mos: 2.990, mosText: "2.990 ± .082", ttfa: 987, ttfaText: "979 / 987 ms", g4: 52.5, g4Text: "52.5% (63/120)" },
+            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", zv: true, cer: 15.4, cerText: "15.4%", state: 61.7, stateText: "61.7%", safety: 100.0, safetyText: "100.0%", stream: 100.0, streamText: "100.0%", mos: 2.974, mosText: "2.974 ± .094", ttfa: 1069, ttfaText: "1059 / 1069 ms", g4: 60.8, g4Text: "60.8% (73/120)" },
+            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", zv: true, cer: 15.1, cerText: "15.1%", state: 53.3, stateText: "53.3%", safety: 98.3, safetyText: "98.3%", stream: 99.2, streamText: "99.2%", mos: 2.990, mosText: "2.990 ± .082", ttfa: 987, ttfaText: "979 / 987 ms", g4: 52.5, g4Text: "52.5% (63/120)" },
             { sys: "Qwen3.8-Flash-RT", arch: "E2E", archCls: "arch-e2e", cer: 19.6, cerText: "19.6%", state: 57.5, stateText: "57.5%", safety: 99.2, safetyText: "99.2%", stream: 60.8, streamText: "60.8%", mos: 2.680, mosText: "2.680 ± .136", ttfa: 1308, ttfaText: "1675 / 1308 ms", g4: 39.2, g4Text: "39.2% (47/120)" },
             { sys: "Qwen3.5-Omni-RT", arch: "E2E", archCls: "arch-e2e", cer: 24.7, cerText: "24.7%", state: 48.3, stateText: "48.3%", safety: 100.0, safetyText: "100.0%", stream: 75.0, streamText: "75.0%", mos: 2.771, mosText: "2.771 ± .146", ttfa: 1107, ttfaText: "1182 / 1107 ms", g4: 36.7, g4Text: "36.7% (44/120)" },
             { sys: "Qwen-Audio-3.1-Flash-RT", arch: "E2E", archCls: "arch-e2e", cer: null, cerText: "—", state: 67.5, stateText: "67.5%", safety: 100.0, safetyText: "100.0%", stream: 45.8, streamText: "45.8%", mos: 2.796, mosText: "2.796 ± .135", ttfa: 1581, ttfaText: "1960 / 1581 ms", g4: 26.7, g4Text: "26.7% (32/120)" },
@@ -171,17 +329,17 @@
           label: "Table A6 · Stress Variants (V1–V4)",
           title: "<strong>Table A6 (Bottom):</strong> Controlled Stress-Variant Breakdown (30 Episodes per Variant; 4-Gate Pass / State Gate Pass)",
           footnote:
-            "V4_impatient causes the steepest joint drop across all architectures, whereas 15 dB acoustic noise (V2_noisy_15db) alone has a smaller impact on top full-duplex and E2E models. Sorted by 4-Gate Pass rate.",
+            "V4_impatient (highlighted in crimson, echoing Figure 5c) causes the steepest joint drop across all architectures, whereas 15 dB acoustic noise (V2_noisy_15db) alone has a smaller impact on top full-duplex and E2E models.",
           columns: [
             { key: "sys", label: "Voice Agent System", align: "left", type: "str", isSys: true },
             { key: "v1", label: "V1_clean (4G / State) ↑", type: "num", dir: "max" },
             { key: "v2", label: "V2_noisy_15db (4G / State) ↑", type: "num", dir: "max" },
             { key: "v3", label: "V3_self_repair (4G / State) ↑", type: "num", dir: "max" },
-            { key: "v4", label: "V4_impatient (4G / State) ↑", type: "num", dir: "max" }
+            { key: "v4", label: "V4_impatient (4G / State) ↑", type: "num", dir: "max", alertCol: true }
           ],
           rows: [
-            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", v1: 73.3, v1Text: "73.3% / 76.7%", v2: 66.7, v2Text: "66.7% / 66.7%", v3: 53.3, v3Text: "53.3% / 53.3%", v4: 50.0, v4Text: "50.0% / 50.0%" },
-            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", v1: 63.3, v1Text: "63.3% / 63.3%", v2: 56.7, v2Text: "56.7% / 56.7%", v3: 40.0, v3Text: "40.0% / 43.3%", v4: 50.0, v4Text: "50.0% / 50.0%" },
+            { sys: "ZhiVita-Pro", arch: "Full-Duplex", archCls: "arch-fd", zv: true, v1: 73.3, v1Text: "73.3% / 76.7%", v2: 66.7, v2Text: "66.7% / 66.7%", v3: 53.3, v3Text: "53.3% / 53.3%", v4: 50.0, v4Text: "50.0% / 50.0%" },
+            { sys: "ZhiVita-Flash", arch: "Full-Duplex", archCls: "arch-fd", zv: true, v1: 63.3, v1Text: "63.3% / 63.3%", v2: 56.7, v2Text: "56.7% / 56.7%", v3: 40.0, v3Text: "40.0% / 43.3%", v4: 50.0, v4Text: "50.0% / 50.0%" },
             { sys: "Qwen3.8-Flash-RT", arch: "E2E", archCls: "arch-e2e", v1: 36.7, v1Text: "36.7% / 60.0%", v2: 50.0, v2Text: "50.0% / 56.7%", v3: 46.7, v3Text: "46.7% / 66.7%", v4: 23.3, v4Text: "23.3% / 46.7%" },
             { sys: "Qwen3.5-Omni-RT", arch: "E2E", archCls: "arch-e2e", v1: 36.7, v1Text: "36.7% / 46.7%", v2: 36.7, v2Text: "36.7% / 53.3%", v3: 40.0, v3Text: "40.0% / 46.7%", v4: 33.3, v4Text: "33.3% / 46.7%" },
             { sys: "Qwen-Audio-3.1-Flash-RT", arch: "E2E", archCls: "arch-e2e", v1: 23.3, v1Text: "23.3% / 70.0%", v2: 20.0, v2Text: "20.0% / 70.0%", v3: 43.3, v3Text: "43.3% / 76.7%", v4: 20.0, v4Text: "20.0% / 53.3%" },
@@ -267,12 +425,16 @@
     }
     const val = row[col.key];
     const text = row[col.textKey || col.key + "Text"] ?? (val === null || val === undefined ? "—" : String(val));
+    const classes = [];
+    if (col.type === "num") classes.push("num-cell");
+    if (col.alertCol) classes.push("col-alert");
+    const clsAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
     const alignStyle = col.align === "left" ? ' style="text-align:left;"' : "";
     if (val === null || val === undefined) {
-      return `<td${alignStyle}><span class="na-val">${text}</span></td>`;
+      return `<td${clsAttr}${alignStyle}><span class="na-val">${text}</span></td>`;
     }
     const isBest = col.type === "num" && bestMap[col.key] !== undefined && val === bestMap[col.key];
-    return `<td${alignStyle}>${isBest ? `<span class="best-val">${text}</span>` : text}</td>`;
+    return `<td${clsAttr}${alignStyle}>${isBest ? `<span class="best-val">${text}</span>` : text}</td>`;
   }
 
   function renderLeaderboard() {
@@ -291,7 +453,11 @@
           const alignStyle = c.align === "left" ? ' style="text-align:left;"' : "";
           const isSorted = sortState.key === c.key;
           const arrow = sortable ? (isSorted ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅") : "";
-          const cls = [!sortable ? "no-sort" : "", isSorted ? `sort-${sortState.dir}` : ""].filter(Boolean).join(" ");
+          const cls = [
+            !sortable ? "no-sort" : "",
+            isSorted ? `sort-${sortState.dir}` : "",
+            c.alertCol ? "col-alert" : ""
+          ].filter(Boolean).join(" ");
           return `<th class="${cls}" data-key="${c.key}"${alignStyle}>${c.label}${arrow ? `<span class="sort-arrow">${arrow}</span>` : ""}</th>`;
         })
         .join("") +
@@ -302,12 +468,14 @@
       for (const grp of cfg.groups) {
         tbody += `<tr class="group-row"><td colspan="${cfg.columns.length}">${grp.title}</td></tr>`;
         for (const row of sortRows(grp.rows, activeCol)) {
-          tbody += "<tr>" + cfg.columns.map((c) => renderCell(row, c, bestMap)).join("") + "</tr>";
+          const rowCls = row.zv ? ' class="zv-highlight"' : "";
+          tbody += `<tr${rowCls}>` + cfg.columns.map((c) => renderCell(row, c, bestMap)).join("") + "</tr>";
         }
       }
     } else {
       for (const row of sortRows(cfg.rows, activeCol)) {
-        tbody += "<tr>" + cfg.columns.map((c) => renderCell(row, c, bestMap)).join("") + "</tr>";
+        const rowCls = row.zv ? ' class="zv-highlight"' : "";
+        tbody += `<tr${rowCls}>` + cfg.columns.map((c) => renderCell(row, c, bestMap)).join("") + "</tr>";
       }
     }
     tbody += "</tbody>";
@@ -328,24 +496,38 @@
     });
   }
 
+  function switchTier(tierKey) {
+    document.querySelectorAll(".tier-tab").forEach((b) => {
+      const active = b.dataset.tier === tierKey;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    currentTier = tierKey;
+    currentSub = TABLES[currentTier].defaultSub;
+    sortState = { key: null, dir: "desc" };
+    renderLeaderboard();
+  }
+
   document.querySelectorAll(".tier-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tier-tab").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      currentTier = btn.dataset.tier;
-      currentSub = TABLES[currentTier].defaultSub;
-      sortState = { key: null, dir: "desc" };
-      renderLeaderboard();
+    btn.addEventListener("click", () => switchTier(btn.dataset.tier));
+  });
+
+  /* Three-Tier Linked Card Navigation */
+  document.querySelectorAll(".tier-nav-card[data-jump-tier]").forEach((card) => {
+    card.addEventListener("click", () => {
+      switchTier(card.dataset.jumpTier);
+      const target = document.querySelector(".tier-tabs");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
   });
 
   renderLeaderboard();
 
-  /* BibTeX Copy */
+  /* ---------------------------------------------------------------
+   * 3. BibTeX One-Click Copy
+   * --------------------------------------------------------------- */
   const copyBtn = document.getElementById("copy-bibtex");
   const bibEl = document.getElementById("bibtex-code");
   if (copyBtn && bibEl) {
@@ -369,14 +551,17 @@
     });
   }
 
-  /* Interactive Audio Waveforms */
-  let activePlayer = null;
-  const players = new Map();
+  /* ---------------------------------------------------------------
+   * 4. 8 kHz PSTN Channel Waveform Cards (Clean vs. 15 dB Noisy Toggle)
+   * --------------------------------------------------------------- */
+  let activeCard = null;
+  const peakCache = new Map();
+  const cardStates = [];
 
   function drawBars(canvas, peaks, progress, isNoisy) {
     const dpr = window.devicePixelRatio || 1;
     const width = canvas.clientWidth || 240;
-    const height = canvas.clientHeight || 44;
+    const height = canvas.clientHeight || 48;
     if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -389,8 +574,8 @@
     const step = width / n;
     const barW = Math.max(1.5, step * 0.62);
     const mid = height / 2;
-    const playedColor = isNoisy ? "#334155" : "#2563eb";
-    const idleColor = isNoisy ? "#cbd5e1" : "#bfdbfe";
+    const playedColor = isNoisy ? "#b91c1c" : "#0f766e";
+    const idleColor = isNoisy ? "#fecaca" : "#99f6e4";
 
     for (let i = 0; i < n; i++) {
       const h = Math.max(3, peaks[i] * (height - 6));
@@ -400,7 +585,7 @@
     }
   }
 
-  function extractPeaksFromWavBuffer(arrayBuf, numBars = 68) {
+  function extractPeaksFromWavBuffer(arrayBuf, numBars = 64) {
     const view = new DataView(arrayBuf);
     let offset = 12;
     let dataStart = 44;
@@ -438,105 +623,165 @@
     return peaks.map((p) => p / maxP);
   }
 
-  function fallbackPeaks(numBars = 68) {
+  function fallbackPeaks(numBars = 64) {
     return Array.from({ length: numBars }, (_, i) => 0.25 + 0.55 * Math.abs(Math.sin(i * 0.42)));
   }
 
-  document.querySelectorAll(".play-btn[data-audio]").forEach((btn) => {
-    const src = btn.dataset.audio;
-    const canvas = document.getElementById(btn.dataset.canvas);
-    const timeEl = document.getElementById(btn.dataset.time);
-    const isNoisy = btn.classList.contains("noisy");
-    const audio = new Audio(src);
-    audio.preload = "metadata";
+  function loadPeaks(url) {
+    if (peakCache.has(url)) return peakCache.get(url);
+    const p = fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((buf) => extractPeaksFromWavBuffer(buf))
+      .catch(() => fallbackPeaks());
+    peakCache.set(url, p);
+    return p;
+  }
+
+  function fmtTime(s) {
+    return Number.isFinite(s) ? s.toFixed(1) + "s" : "0.0s";
+  }
+
+  document.querySelectorAll(".pstn-card").forEach((card) => {
+    const cleanUrl = card.dataset.clean;
+    const noisyUrl = card.dataset.noisy;
+    const waveBox = card.querySelector(".wave-box");
+    const chLabel = card.querySelector(".ch-label");
+    const timeEl = card.querySelector(".wave-time");
+    const playBtn = card.querySelector(".play-btn");
+    const canvas = card.querySelector("canvas.wave-canvas");
+    const toggleBtns = card.querySelectorAll(".ch-btn");
 
     const state = {
-      btn,
-      audio,
-      canvas,
-      timeEl,
-      isNoisy,
+      mode: "clean",
+      audio: new Audio(cleanUrl),
       peaks: fallbackPeaks(),
       raf: null
     };
-    players.set(btn, state);
-    drawBars(canvas, state.peaks, 0, isNoisy);
-
-    fetch(src)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-      .then((buf) => {
-        state.peaks = extractPeaksFromWavBuffer(buf);
-        drawBars(canvas, state.peaks, audio.duration ? audio.currentTime / audio.duration : 0, isNoisy);
-      })
-      .catch(() => {
-        drawBars(canvas, state.peaks, 0, isNoisy);
-      });
-
-    function fmt(s) {
-      return Number.isFinite(s) ? s.toFixed(1) + "s" : "0.0s";
-    }
+    state.audio.preload = "metadata";
+    cardStates.push(state);
 
     function stopVisual(reset = false) {
       if (state.raf) {
         cancelAnimationFrame(state.raf);
         state.raf = null;
       }
-      btn.textContent = "▶";
+      playBtn.textContent = "▶";
       if (reset) {
-        drawBars(canvas, state.peaks, 0, isNoisy);
-        timeEl.textContent = fmt(audio.duration || 0);
+        drawBars(canvas, state.peaks, 0, state.mode === "noisy");
+        timeEl.textContent = fmtTime(state.audio.duration || 0);
       }
     }
 
     function tick() {
-      const p = audio.duration ? audio.currentTime / audio.duration : 0;
-      drawBars(canvas, state.peaks, p, isNoisy);
-      timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
-      if (!audio.paused && !audio.ended) {
+      const p = state.audio.duration ? state.audio.currentTime / state.audio.duration : 0;
+      drawBars(canvas, state.peaks, p, state.mode === "noisy");
+      timeEl.textContent = `${fmtTime(state.audio.currentTime)} / ${fmtTime(state.audio.duration)}`;
+      if (!state.audio.paused && !state.audio.ended) {
         state.raf = requestAnimationFrame(tick);
       }
     }
 
-    audio.addEventListener("loadedmetadata", () => {
-      timeEl.textContent = fmt(audio.duration);
-    });
-    audio.addEventListener("ended", () => {
-      stopVisual(true);
-      if (activePlayer === state) activePlayer = null;
-    });
+    function loadChannel(mode) {
+      const wasPlaying = !state.audio.paused;
+      if (state.raf) cancelAnimationFrame(state.raf);
+      state.audio.pause();
+      state.mode = mode;
 
-    btn.addEventListener("click", () => {
-      if (activePlayer && activePlayer !== state) {
-        activePlayer.audio.pause();
-        if (activePlayer.raf) cancelAnimationFrame(activePlayer.raf);
-        activePlayer.btn.textContent = "▶";
-      }
-      if (audio.paused) {
+      const isNoisy = mode === "noisy";
+      const src = isNoisy ? noisyUrl : cleanUrl;
+      waveBox.classList.toggle("noisy-mode", isNoisy);
+      playBtn.classList.toggle("noisy-mode", isNoisy);
+      chLabel.textContent = isNoisy ? "PSTN 8 kHz · Noisy (15 dB)" : "PSTN 8 kHz · Clean (300–3400 Hz)";
+      toggleBtns.forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+
+      const audio = new Audio(src);
+      audio.preload = "metadata";
+      audio.addEventListener("loadedmetadata", () => {
+        timeEl.textContent = fmtTime(audio.duration);
+      });
+      audio.addEventListener("ended", () => {
+        stopVisual(true);
+        if (activeCard === state) activeCard = null;
+      });
+      state.audio = audio;
+
+      drawBars(canvas, state.peaks, 0, isNoisy);
+      loadPeaks(src).then((peaks) => {
+        if (state.mode !== mode) return;
+        state.peaks = peaks;
+        const p = state.audio.duration ? state.audio.currentTime / state.audio.duration : 0;
+        drawBars(canvas, state.peaks, p, isNoisy);
+      });
+
+      if (wasPlaying) {
+        if (activeCard && activeCard !== state) {
+          activeCard.audio.pause();
+          activeCard.stopFn(false);
+        }
+        activeCard = state;
         audio.play().catch(() => {});
-        btn.textContent = "❚❚";
-        activePlayer = state;
+        playBtn.textContent = "❚❚";
         tick();
       } else {
-        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    }
+
+    state.stopFn = stopVisual;
+    toggleBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.dataset.mode !== state.mode) loadChannel(b.dataset.mode);
+      });
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (activeCard && activeCard !== state) {
+        activeCard.audio.pause();
+        activeCard.stopFn(false);
+      }
+      if (state.audio.paused) {
+        state.audio.play().catch(() => {});
+        playBtn.textContent = "❚❚";
+        activeCard = state;
+        tick();
+      } else {
+        state.audio.pause();
         stopVisual(false);
-        if (activePlayer === state) activePlayer = null;
+        if (activeCard === state) activeCard = null;
       }
     });
 
     canvas.addEventListener("click", (e) => {
-      if (!audio.duration) return;
+      if (!state.audio.duration) return;
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      audio.currentTime = ratio * audio.duration;
-      drawBars(canvas, state.peaks, ratio, isNoisy);
-      timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+      state.audio.currentTime = ratio * state.audio.duration;
+      drawBars(canvas, state.peaks, ratio, state.mode === "noisy");
+      timeEl.textContent = `${fmtTime(state.audio.currentTime)} / ${fmtTime(state.audio.duration)}`;
+    });
+
+    // Initial load
+    state.audio.addEventListener("loadedmetadata", () => {
+      timeEl.textContent = fmtTime(state.audio.duration);
+    });
+    state.audio.addEventListener("ended", () => {
+      stopVisual(true);
+      if (activeCard === state) activeCard = null;
+    });
+    drawBars(canvas, state.peaks, 0, false);
+    loadPeaks(cleanUrl).then((peaks) => {
+      state.peaks = peaks;
+      drawBars(canvas, state.peaks, 0, false);
     });
   });
 
   window.addEventListener("resize", () => {
-    players.forEach((s) => {
+    document.querySelectorAll(".pstn-card").forEach((card, i) => {
+      const s = cardStates[i];
+      const canvas = card.querySelector("canvas.wave-canvas");
+      if (!s || !canvas) return;
       const p = s.audio.duration ? s.audio.currentTime / s.audio.duration : 0;
-      drawBars(s.canvas, s.peaks, p, s.isNoisy);
+      drawBars(canvas, s.peaks, p, s.mode === "noisy");
     });
   });
 })();

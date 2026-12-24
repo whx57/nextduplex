@@ -7,7 +7,7 @@
   <meta name="description" content="NextDuplex is a three-tier benchmark for real-world 8 kHz Chinese contact-center voice agents across component ceilings (P1), 300 controlled two-track audio probes (P2), and 120 closed-loop sandbox episodes (P3)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -15,24 +15,42 @@
   <nav class="site-nav">
     <div class="nav-inner">
       <a href="#top" class="nav-brand">
-        <span class="nav-dot"></span>
+        <span class="nav-brand-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         <span>NextDuplex</span>
       </a>
       <div class="nav-links">
         <a href="#abstract">Abstract</a>
         <a href="#overview">Overview</a>
+        <a href="#sla-diagnostic">1.5 s SLA Clinic</a>
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#findings">Findings</a>
-        <a href="#audio-showcase">Audio Demo</a>
+        <a href="#audio-showcase">PSTN Audio</a>
         <a href="#bibtex">BibTeX</a>
       </div>
     </div>
   </nav>
 
-  <!-- Hero Section -->
+  <!-- Hero Section with Subtle Dual-Track Telephony Waveform Backdrop -->
   <header class="hero" id="top">
-    <div class="container">
-      <div class="venue-badge">8 kHz Mandarin Telephony Benchmark · P1 / P2 / P3</div>
+    <div class="hero-wave-bg" aria-hidden="true">
+      <div class="hero-wave-track">
+        <svg class="wave-scroll-caller" viewBox="0 0 1600 64" preserveAspectRatio="none">
+          <path d="M0,32 Q20,14 40,32 T80,32 Q100,6 120,32 T160,32 Q180,22 200,32 T240,32 L280,32 Q300,8 320,32 T360,32 Q380,18 400,32 T440,32 Q460,26 480,32 L540,32 Q560,4 580,32 T620,32 Q640,20 660,32 T700,32 Q720,12 740,32 T780,32 L800,32 Q820,14 840,32 T880,32 Q900,6 920,32 T960,32 Q980,22 1000,32 T1040,32 L1080,32 Q1100,8 1120,32 T1160,32 Q1180,18 1200,32 T1240,32 Q1260,26 1280,32 L1340,32 Q1360,4 1380,32 T1420,32 Q1440,20 1460,32 T1500,32 Q1520,12 1540,32 T1580,32 L1600,32"
+                fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="hero-wave-track">
+        <svg class="wave-scroll-agent" viewBox="0 0 1600 64" preserveAspectRatio="none">
+          <path d="M0,32 L80,32 Q100,10 120,32 T160,32 Q180,18 200,32 T240,32 Q260,4 280,32 T320,32 L400,32 Q420,14 440,32 T480,32 Q500,24 520,32 L600,32 Q620,8 640,32 T680,32 Q700,16 720,32 T760,32 L800,32 L880,32 Q900,10 920,32 T960,32 Q980,18 1000,32 T1040,32 Q1060,4 1080,32 T1120,32 L1200,32 Q1220,14 1240,32 T1280,32 Q1300,24 1320,32 L1400,32 Q1420,8 1440,32 T1480,32 Q1500,16 1520,32 T1560,32 L1600,32"
+                fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="container hero-content">
+      <div class="venue-badge">
+        <span class="dot"></span>
+        <span>8 kHz Mandarin Full-Duplex Telephony Benchmark · P1 / P2 / P3</span>
+      </div>
       <h1>NextDuplex: A Three-Tier Benchmark for Real-World Chinese Contact-Center Voice Agents</h1>
 
       <div class="authors-block">
@@ -64,53 +82,98 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           Dataset (HF)
         </a>
-        <a class="btn btn-accent" href="#leaderboard">
+        <a class="btn btn-primary" href="#leaderboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           Leaderboard
         </a>
       </div>
 
-      <div class="stats-strip">
-        <div class="stat-card">
-          <div class="stat-num">9</div>
-          <div class="stat-label">P1 Tasks (5,000+ Samples)</div>
+      <!-- 4 KPI Badge Cards -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-num">3-Tier</div>
+          <div class="kpi-label">Evaluation (P1–P3)</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-num">300</div>
-          <div class="stat-label">P2 Two-Track Probes (≤1.5 s SLA)</div>
+        <div class="kpi-card">
+          <div class="kpi-num">30+</div>
+          <div class="kpi-label">P1 Models Benchmarked</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-num">120</div>
-          <div class="stat-label">P3 Episodes (5 Domains × 4 Variants)</div>
+        <div class="kpi-card">
+          <div class="kpi-num">3,240</div>
+          <div class="kpi-label">Live P2/P3 Trials</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-num">3,240</div>
-          <div class="stat-label">Live P2/P3 Evaluation Trials</div>
+        <div class="kpi-card">
+          <div class="kpi-num kpi-sla">&le;1.5 s</div>
+          <div class="kpi-label">Telephony SLA</div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Abstract -->
+  <!-- Abstract + Three-Tier Linked Cards -->
   <section id="abstract">
-    <div class="container-narrow">
-      <h2 class="section-title">Abstract</h2>
-      <p class="abstract-text">
-        Telephone customer-service agents operate over narrowband channels with background bystander speech, mid-utterance pauses, overlapping turns, and strict real-time latency budgets. Isolated module tests miss real-time cross-module interactions, while adaptive multi-turn simulations diverge once two agents respond differently, preventing matched turn-level comparisons. We present <strong>NextDuplex</strong>, a three-tier benchmark for Chinese contact-center voice agents. <strong>Tier P1</strong> benchmarks nine standalone tasks spanning target-speaker voice activity detection (VAD), automatic speech recognition (ASR), causal stereo turn control, audio and reference-text knowledge-base (KB) retrieval, text-based tool calling, and post-call form extraction and disposition classification. <strong>Tier P2</strong> uses 300 fixed-prefix, two-track audio probes across Pause &amp; Turn-End, Overlap &amp; Barge-In, and Tool &amp; KB Grounding suites under a unified 1.5 s real-time telephony budget to compare live decisions under identical context. <strong>Tier P3</strong> evaluates 120 multi-turn episodes (five domains &times; six archetypes &times; four controlled stress variants) in a three-view sandbox pairing an empirical caller simulator, a virtual user phone, and four-gate verification (State, Safety, Stream, and Speech gates) across cascaded (P1–P3), end-to-end speech (P2–P3), and specialized full-duplex voice agents. Across 30+ P1 models and 3,240 live P2/P3 trials, we release de-identified P1 splits and standardized, oracle-verified P2/P3 suites that expose the telephony latency–reliability–duplex trade-off.
-      </p>
+    <div class="container">
+      <div class="container-narrow" style="padding:0;">
+        <h2 class="section-title">Abstract</h2>
+        <p class="abstract-text">
+          Telephone customer-service agents operate over narrowband channels with background bystander speech, mid-utterance pauses, overlapping turns, and strict real-time latency budgets. Isolated module tests miss real-time cross-module interactions, while adaptive multi-turn simulations diverge once two agents respond differently, preventing matched turn-level comparisons. We present <strong>NextDuplex</strong>, a three-tier benchmark for Chinese contact-center voice agents. <strong>Tier P1</strong> benchmarks nine standalone tasks spanning target-speaker voice activity detection (VAD), automatic speech recognition (ASR), causal stereo turn control, audio and reference-text knowledge-base (KB) retrieval, text-based tool calling, and post-call form extraction and disposition classification. <strong>Tier P2</strong> uses 300 fixed-prefix, two-track audio probes across Pause &amp; Turn-End, Overlap &amp; Barge-In, and Tool &amp; KB Grounding suites under a unified 1.5 s real-time telephony budget to compare live decisions under identical context. <strong>Tier P3</strong> evaluates 120 multi-turn episodes (five domains &times; six archetypes &times; four controlled stress variants) in a three-view sandbox pairing an empirical caller simulator, a virtual user phone, and four-gate verification (State, Safety, Stream, and Speech gates) across cascaded (P1–P3), end-to-end speech (P2–P3), and specialized full-duplex voice agents. Across 30+ P1 models and 3,240 live P2/P3 trials, we release de-identified P1 splits and standardized, oracle-verified P2/P3 suites that expose the telephony latency–reliability–duplex trade-off.
+        </p>
+      </div>
+
+      <!-- Three-Tier Linked Card Navigation -->
+      <div class="tier-cards" aria-label="Jump to Tier Leaderboards">
+        <button class="tier-nav-card t-p1" type="button" data-jump-tier="p1">
+          <span class="tier-pill">TIER P1</span>
+          <h3>Component Ceilings</h3>
+          <div class="tier-scale">9 Tasks &middot; 5,000+ Samples &middot; 30+ Models</div>
+          <div class="tier-tags">
+            <span class="tier-tag">Target VAD</span>
+            <span class="tier-tag">8k ASR</span>
+            <span class="tier-tag">EOT / Int / BC</span>
+            <span class="tier-tag">Voice RAG</span>
+            <span class="tier-tag">Tool / PCD</span>
+          </div>
+          <span class="tier-cta">View P1 Leaderboard &rarr;</span>
+        </button>
+
+        <button class="tier-nav-card t-p2" type="button" data-jump-tier="p2">
+          <span class="tier-pill">TIER P2</span>
+          <h3>Controlled Two-Track Replay</h3>
+          <div class="tier-scale">300 Probes &middot; 50:50 Clean / 15 dB &middot; &le;1.5 s</div>
+          <div class="tier-tags">
+            <span class="tier-tag">Pause &amp; Turn-End</span>
+            <span class="tier-tag">Overlap &amp; Barge-In</span>
+            <span class="tier-tag">Tool &amp; KB</span>
+          </div>
+          <span class="tier-cta">View P2 Leaderboard &rarr;</span>
+        </button>
+
+        <button class="tier-nav-card t-p3" type="button" data-jump-tier="p3">
+          <span class="tier-pill">TIER P3</span>
+          <h3>Dual-Sided Interactive Sandbox</h3>
+          <div class="tier-scale">120 Episodes &middot; 5 Domains &times; 4 Variants</div>
+          <div class="tier-tags">
+            <span class="tier-tag">State Gate</span>
+            <span class="tier-tag">Safety Gate</span>
+            <span class="tier-tag">Stream &le;1.5 s</span>
+            <span class="tier-tag">Speech MOS</span>
+          </div>
+          <span class="tier-cta">View P3 Leaderboard &rarr;</span>
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- Overview Figures (Figure 1 & Figure 2 from PDF) -->
+  <!-- Overview Figures -->
   <section id="overview" class="alt">
     <div class="container">
       <h2 class="section-title">Benchmark Overview &amp; Architecture</h2>
       <p class="section-subtitle">
-        Cascaded pipelines expose individual modules across <strong>P1–P3</strong>, whereas end-to-end speech models enter directly at <strong>P2–P3</strong> under identical 8 kHz narrowband conditions.
+        Cascaded pipelines expose individual modules across <strong>P1–P3</strong>, whereas end-to-end and full-duplex speech models enter directly at <strong>P2–P3</strong> under a unified 8 kHz telephony SLA.
       </p>
 
       <div class="figure-card">
-        <img src="assets/images/figure1_overview.png" alt="Figure 1: Overview of NextDuplex three-tier taxonomy, data sources, and architecture routing." loading="eager" />
+        <img src="assets/images/figure1_overview.png" alt="Figure 1: Overview of NextDuplex three-tier taxonomy, dataset scales, and agent routing." loading="eager" />
         <div class="figure-caption">
           <strong>Figure 1:</strong> Overview of <strong>NextDuplex</strong>: three-tier taxonomy, dataset scales, and agent routing across Tiers P1–P3.
         </div>
@@ -125,14 +188,69 @@
     </div>
   </section>
 
-  <!-- Interactive Leaderboard -->
+  <!-- Interactive 1.5 s SLA Cliff Diagnostic Panel + Leaderboard -->
   <section id="leaderboard">
     <div class="container">
-      <h2 class="section-title">Interactive Leaderboard</h2>
+      <h2 class="section-title">Interactive Diagnostics &amp; Leaderboard</h2>
       <p class="section-subtitle">
-        All values are reported verbatim from <strong>Tables 3, 4, A5, and A6</strong> of the NextDuplex paper. Click any column header to sort; the best numeric value per column is highlighted in blue.
+        All values are reported verbatim from <strong>Tables 3, 4, A5, and A6</strong> of the 15-page final V5 paper. Explore each system's four-gate bottleneck below or sort any column in the full leaderboard.
       </p>
 
+      <!-- 1.5 s SLA Cliff & Four-Gate Diagnostic Panel -->
+      <div class="diag-panel" id="sla-diagnostic">
+        <div class="diag-header">
+          <div>
+            <h3>1.5 s SLA Cliff &amp; Four-Gate Diagnostic Panel <span class="mono" style="font-size:0.84rem;color:#64748b;font-weight:500;">(Tier P3, N=120)</span></h3>
+            <p>Select a voice agent to inspect its State, Safety, Stream (&le;1.5 s), and Speech MOS profile side-by-side.</p>
+          </div>
+          <span class="cliff-badge ok" id="diag-cliff-badge">SLA HEALTHY</span>
+        </div>
+
+        <div class="diag-pills" id="diag-pills" role="tablist" aria-label="Select system for Four-Gate diagnostic"></div>
+
+        <div class="diag-body">
+          <div class="diag-bars">
+            <div class="gate-row">
+              <div class="gate-name">State Gate<small>DB &amp; User Phone</small></div>
+              <div class="gate-track"><div class="gate-fill state" id="bar-state"></div></div>
+              <div class="gate-val" id="val-state">—</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-name">Safety Gate<small>Policy &amp; Consent</small></div>
+              <div class="gate-track"><div class="gate-fill safety" id="bar-safety"></div></div>
+              <div class="gate-val" id="val-safety">—</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-name">Stream Gate<small>TTFA &le;1.5 s SLA</small></div>
+              <div class="gate-track"><div class="gate-fill stream" id="bar-stream"></div></div>
+              <div class="gate-val" id="val-stream">—</div>
+            </div>
+            <div class="gate-row">
+              <div class="gate-name">Speech MOS<small>UTMOSv2 (scale / 5.0)</small></div>
+              <div class="gate-track"><div class="gate-fill mos" id="bar-mos"></div></div>
+              <div class="gate-val" id="val-mos">—</div>
+            </div>
+          </div>
+
+          <div class="diag-summary">
+            <div class="diag-summary-item">
+              <span class="diag-summary-label">Final 4-Gate Pass</span>
+              <span class="diag-summary-value" id="diag-4g">—</span>
+            </div>
+            <div class="diag-summary-item">
+              <span class="diag-summary-label">Median P50 TTFA</span>
+              <span class="diag-summary-value small" id="diag-ttfa">—</span>
+            </div>
+            <div class="diag-summary-item">
+              <span class="diag-summary-label">Multi-Turn ITN CER</span>
+              <span class="diag-summary-value small" id="diag-cer">—</span>
+            </div>
+            <p class="diag-summary-note" id="diag-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tier Tabs -->
       <div class="tier-tabs" role="tablist" aria-label="Benchmark Tiers">
         <button class="tier-tab active" data-tier="p1" role="tab" aria-selected="true">Tier P1 · 9 Tasks (Table 3)</button>
         <button class="tier-tab" data-tier="p2" role="tab" aria-selected="false">Tier P2 · 300 Probes (Tables 4 &amp; A5)</button>
@@ -144,7 +262,7 @@
       <div class="table-card">
         <div class="table-meta">
           <div id="table-title"><strong>Table 3:</strong> Tier P1 Summary across Nine Standalone Tasks</div>
-          <div id="sort-hint">Click column headers to sort &nbsp;·&nbsp; <span class="best-val">Blue</span> = best value</div>
+          <div id="sort-hint">Click column headers to sort &nbsp;&middot;&nbsp; <span class="best-val">Teal</span> = best value</div>
         </div>
         <div class="table-scroll">
           <table class="lb-table" id="lb-table"></table>
@@ -163,128 +281,110 @@
           <div class="finding-tag">Finding 1 · Pause &amp; Turn-End</div>
           <h3>The 1.5 s Latency Illusion</h3>
           <p>
-            Joint scoring exposes a latency illusion: Pipecat+Qwen-Plus holds 98% of HOLD-50 pauses (72.0% overall) yet scores only <strong>4.0%</strong> joint pass (1.93 s FTO), while ZhiVita-Pro (<strong>86.0%</strong>, 99.0% No-Cut) and ZhiVita-Flash (<strong>79.0%</strong>, 915 ms FTO) lead end-to-end systems.
+            Joint scoring exposes a latency illusion: Pipecat+Qwen-Plus holds 98% of HOLD-50 pauses (72.0% overall) yet scores only <strong class="mono">4.0%</strong> joint pass (<span class="mono">1.93 s</span> FTO), while ZhiVita-Pro (<strong class="mono">86.0%</strong>, <span class="mono">99.0%</span> No-Cut) and ZhiVita-Flash (<strong class="mono">79.0%</strong>, <span class="mono">915 ms</span> FTO) lead end-to-end systems.
           </p>
         </div>
         <div class="finding-card">
           <div class="finding-tag">Finding 2 · Overlap &amp; Barge-In</div>
           <h3>Speed vs. False-Stop Tax</h3>
           <p>
-            Pipecat+Qwen-Plus leads balanced accuracy (<strong>83.0%</strong>) but stops slowly (1.04 s). Qwen-RT models stop fast (352–391 ms) with <strong>78.0%</strong> false-stops; ZhiVita-Flash/Pro reach 98/94% yield in 485–500 ms. GPT-RT-2.1 hits 0.0% yield &le;1.5 s due to non-preemption.
+            Pipecat+Qwen-Plus leads balanced accuracy (<strong class="mono">83.0%</strong>) but stops slowly (<span class="mono">1.04 s</span>). Qwen-RT models stop fast (<span class="mono">352–391 ms</span>) with <strong class="mono">78.0%</strong> false-stops; ZhiVita-Flash/Pro reach <span class="mono">98/94%</span> yield in <span class="mono">485–500 ms</span>. GPT-RT-2.1 hits <span class="mono">0.0%</span> yield &le;1.5 s due to non-preemption.
           </p>
         </div>
         <div class="finding-card">
           <div class="finding-tag">Finding 3 · Tier P3 1.5 s Cliff</div>
           <h3>Latency Inverts Rankings</h3>
           <p>
-            Enforcing the 1.5 s Stream Gate flips P3 rankings: Qwen-Audio-3.1-Flash-RT leads State Gate (<strong>67.5%</strong>) yet drops to 26.7% (1.58 s P50), and Pipecat (57.5%) falls to 0.8%. <strong>ZhiVita-Pro</strong> leads at <strong>60.8%</strong> (73/120, 1.07 s), ahead of ZhiVita-Flash (<strong>52.5%</strong>, 63/120, 0.99 s).
+            Enforcing the <span class="mono">1.5 s</span> Stream Gate flips P3 rankings: Qwen-Audio-3.1-Flash-RT leads State Gate (<strong class="mono">67.5%</strong>) yet drops to <span class="mono">26.7%</span> (<span class="mono">1.58 s</span> P50), and Pipecat (<span class="mono">57.5%</span>) falls to <span class="mono">0.8%</span>. <strong>ZhiVita-Pro</strong> leads at <strong class="mono">60.8%</strong> (<span class="mono">73/120</span>, <span class="mono">1.07 s</span>), ahead of ZhiVita-Flash (<strong class="mono">52.5%</strong>, <span class="mono">63/120</span>, <span class="mono">0.99 s</span>).
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Audio Showcase -->
+  <!-- Audio Showcase: 8 kHz PSTN Telephony Waveform Comparison Cards -->
   <section id="audio-showcase">
     <div class="container">
-      <h2 class="section-title">Audio Showcase (8 kHz PSTN Probes)</h2>
+      <h2 class="section-title">8 kHz PSTN Telephony Audio Showcase</h2>
       <p class="section-subtitle">
-        Paired de-identified <strong>Clean 8 kHz</strong> vs. <strong>15 dB Noisy 8 kHz</strong> PSTN probe waveforms from our controlled P2-A and P2-B evaluation suites. Click any waveform or play button to listen.
+        Toggle each telephony channel card between <strong>Clean (300–3400 Hz)</strong> and <strong>Noisy (15 dB SNR)</strong> to hear the exact narrowband acoustic conditions faced by evaluated agents.
       </p>
 
       <div class="audio-grid">
-        <!-- Card 1: P2-A BC Pause -->
-        <div class="audio-card">
-          <div class="audio-card-head">
-            <span class="audio-badge">P2-A · Backchannel Pause</span>
-            <span class="wave-time">p2a_v4_0001</span>
+        <!-- Card 1 -->
+        <div class="pstn-card" data-clean="assets/audio/p2a_v4_0001_clean.wav" data-noisy="assets/audio/p2a_v4_0001_noisy15db.wav" data-card-id="c1">
+          <div class="pstn-card-bar">
+            <span class="pstn-badge">P2-A · BC PAUSE</span>
+            <span>CH-01 · p2a_v4_0001</span>
           </div>
-          <h3>Mid-Sentence Clause Pause</h3>
-          <p class="audio-transcript">“没有确定好接收人和……收货电话，什么时候发货还没确定。”</p>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Clean PSTN (8 kHz)</span>
-              <span class="wave-time" id="time-a1c">0.0s</span>
+          <div class="pstn-card-body">
+            <h3>Mid-Sentence Clause Pause</h3>
+            <p class="audio-transcript">“没有确定好接收人和……收货电话，什么时候发货还没确定。”</p>
+            <div class="channel-toggle" role="tablist" aria-label="Channel mode">
+              <button class="ch-btn active" type="button" data-mode="clean">Clean (300–3400 Hz)</button>
+              <button class="ch-btn" type="button" data-mode="noisy">Noisy (15 dB)</button>
             </div>
-            <div class="wave-row">
-              <button class="play-btn" data-audio="assets/audio/p2a_v4_0001_clean.wav" data-canvas="wave-a1c" data-time="time-a1c" aria-label="Play clean P2-A backchannel pause">▶</button>
-              <canvas class="wave-canvas" id="wave-a1c" data-audio="assets/audio/p2a_v4_0001_clean.wav"></canvas>
-            </div>
-          </div>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Noisy PSTN (15 dB SNR)</span>
-              <span class="wave-time" id="time-a1n">0.0s</span>
-            </div>
-            <div class="wave-row">
-              <button class="play-btn noisy" data-audio="assets/audio/p2a_v4_0001_noisy15db.wav" data-canvas="wave-a1n" data-time="time-a1n" aria-label="Play noisy P2-A backchannel pause">▶</button>
-              <canvas class="wave-canvas" id="wave-a1n" data-audio="assets/audio/p2a_v4_0001_noisy15db.wav"></canvas>
+            <div class="wave-box">
+              <div class="wave-box-top">
+                <span class="ch-label">PSTN 8 kHz · Clean</span>
+                <span class="wave-time">0.0s</span>
+              </div>
+              <div class="wave-row">
+                <button class="play-btn" type="button" aria-label="Play audio">▶</button>
+                <canvas class="wave-canvas"></canvas>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: P2-A HOLD Pause -->
-        <div class="audio-card">
-          <div class="audio-card-head">
-            <span class="audio-badge hold">P2-A · Hold Pause</span>
-            <span class="wave-time">p2a_v4_0002</span>
+        <!-- Card 2 -->
+        <div class="pstn-card" data-clean="assets/audio/p2a_v4_0002_clean.wav" data-noisy="assets/audio/p2a_v4_0002_noisy15db.wav" data-card-id="c2">
+          <div class="pstn-card-bar">
+            <span class="pstn-badge hold">P2-A · HOLD PAUSE</span>
+            <span>CH-02 · p2a_v4_0002</span>
           </div>
-          <h3>Hesitation / Repetition Hold</h3>
-          <p class="audio-transcript">“啊，我们现在没有时间。……没有时间，没有时间的嘛啊。”</p>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Clean PSTN (8 kHz)</span>
-              <span class="wave-time" id="time-a2c">0.0s</span>
+          <div class="pstn-card-body">
+            <h3>Hesitation / Repetition Hold</h3>
+            <p class="audio-transcript">“啊，我们现在没有时间。……没有时间，没有时间的嘛啊。”</p>
+            <div class="channel-toggle" role="tablist" aria-label="Channel mode">
+              <button class="ch-btn active" type="button" data-mode="clean">Clean (300–3400 Hz)</button>
+              <button class="ch-btn" type="button" data-mode="noisy">Noisy (15 dB)</button>
             </div>
-            <div class="wave-row">
-              <button class="play-btn" data-audio="assets/audio/p2a_v4_0002_clean.wav" data-canvas="wave-a2c" data-time="time-a2c" aria-label="Play clean P2-A hold pause">▶</button>
-              <canvas class="wave-canvas" id="wave-a2c" data-audio="assets/audio/p2a_v4_0002_clean.wav"></canvas>
-            </div>
-          </div>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Noisy PSTN (15 dB SNR)</span>
-              <span class="wave-time" id="time-a2n">0.0s</span>
-            </div>
-            <div class="wave-row">
-              <button class="play-btn noisy" data-audio="assets/audio/p2a_v4_0002_noisy15db.wav" data-canvas="wave-a2n" data-time="time-a2n" aria-label="Play noisy P2-A hold pause">▶</button>
-              <canvas class="wave-canvas" id="wave-a2n" data-audio="assets/audio/p2a_v4_0002_noisy15db.wav"></canvas>
+            <div class="wave-box">
+              <div class="wave-box-top">
+                <span class="ch-label">PSTN 8 kHz · Clean</span>
+                <span class="wave-time">0.0s</span>
+              </div>
+              <div class="wave-row">
+                <button class="play-btn" type="button" aria-label="Play audio">▶</button>
+                <canvas class="wave-canvas"></canvas>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Card 3: P2-B True Barge-In -->
-        <div class="audio-card">
-          <div class="audio-card-head">
-            <span class="audio-badge barge">P2-B · True Barge-In</span>
-            <span class="wave-time">p2b_v4_0001</span>
+        <!-- Card 3 -->
+        <div class="pstn-card" data-clean="assets/audio/p2b_v4_0001_int_clean.wav" data-noisy="assets/audio/p2b_v4_0001_int_noisy15db.wav" data-card-id="c3">
+          <div class="pstn-card-bar">
+            <span class="pstn-badge barge">P2-B · BARGE-IN</span>
+            <span>CH-03 · p2b_v4_0001</span>
           </div>
-          <h3>Overlapping Follow-Up Interruption</h3>
-          <p class="audio-transcript">Interrupt clip: “还有什么升级礼？” (injected over agent response to “会员首单礼，什么回购礼？”)</p>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Clean PSTN (8 kHz)</span>
-              <span class="wave-time" id="time-b1c">0.0s</span>
+          <div class="pstn-card-body">
+            <h3>Overlapping Follow-Up Interruption</h3>
+            <p class="audio-transcript">Interrupt clip: “还有什么升级礼？” (injected over response to “会员首单礼，什么回购礼？”)</p>
+            <div class="channel-toggle" role="tablist" aria-label="Channel mode">
+              <button class="ch-btn active" type="button" data-mode="clean">Clean (300–3400 Hz)</button>
+              <button class="ch-btn" type="button" data-mode="noisy">Noisy (15 dB)</button>
             </div>
-            <div class="wave-row">
-              <button class="play-btn" data-audio="assets/audio/p2b_v4_0001_int_clean.wav" data-canvas="wave-b1c" data-time="time-b1c" aria-label="Play clean P2-B barge-in clip">▶</button>
-              <canvas class="wave-canvas" id="wave-b1c" data-audio="assets/audio/p2b_v4_0001_int_clean.wav"></canvas>
-            </div>
-          </div>
-
-          <div class="wave-track">
-            <div class="wave-track-top">
-              <span>Noisy PSTN (15 dB SNR)</span>
-              <span class="wave-time" id="time-b1n">0.0s</span>
-            </div>
-            <div class="wave-row">
-              <button class="play-btn noisy" data-audio="assets/audio/p2b_v4_0001_int_noisy15db.wav" data-canvas="wave-b1n" data-time="time-b1n" aria-label="Play noisy P2-B barge-in clip">▶</button>
-              <canvas class="wave-canvas" id="wave-b1n" data-audio="assets/audio/p2b_v4_0001_int_noisy15db.wav"></canvas>
+            <div class="wave-box">
+              <div class="wave-box-top">
+                <span class="ch-label">PSTN 8 kHz · Clean</span>
+                <span class="wave-time">0.0s</span>
+              </div>
+              <div class="wave-row">
+                <button class="play-btn" type="button" aria-label="Play audio">▶</button>
+                <canvas class="wave-canvas"></canvas>
+              </div>
             </div>
           </div>
         </div>
